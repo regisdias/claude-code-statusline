@@ -96,16 +96,24 @@ edit_hook() {   # $1 = add|remove
     }
     cp "$SETTINGS" "$SETTINGS.bak"
     if [ "$1" = "add" ]; then
+        # Claude Code expects each SessionStart entry to be a group holding a
+        # "hooks" list. Installers up to 1.7.0 wrote the command bare, which
+        # Claude Code ignores — drop that entry before adding the real one.
         jq --arg cmd "$HOOK_CMD" '
             .hooks //= {} | .hooks.SessionStart //= []
-            | if ([.hooks.SessionStart[] | select(.command == $cmd)] | length) == 0
-              then .hooks.SessionStart += [{type: "command", command: $cmd}]
+            | .hooks.SessionStart |= map(select((.command? // null) != $cmd))
+            | if ([.hooks.SessionStart[] | .hooks[]? | select((.command? // null) == $cmd)] | length) == 0
+              then .hooks.SessionStart += [{hooks: [{type: "command", command: $cmd}]}]
               else . end
         ' "$SETTINGS" > "$SETTINGS.novo"
     else
         jq --arg cmd "$HOOK_CMD" '
             if .hooks.SessionStart
-            then .hooks.SessionStart |= map(select(.command != $cmd))
+            then .hooks.SessionStart |= (
+                map(select((.command? // null) != $cmd))
+                | map(if (.hooks? | type) == "array" and any(.hooks[]; (.command? // null) == $cmd)
+                      then .hooks |= map(select((.command? // null) != $cmd)) | select(.hooks != [])
+                      else . end))
             else . end
             | if (.hooks.SessionStart // null) == [] then del(.hooks.SessionStart) else . end
             | if (.hooks // null) == {} then del(.hooks) else . end

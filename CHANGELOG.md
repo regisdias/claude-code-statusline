@@ -6,7 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- **`--enable-update-check` wrote a `SessionStart` hook Claude Code ignores.** The command went into
+  the array bare, without the group and `hooks` list Claude Code expects, so the update notice never
+  ran and Claude Code reported *Hook matcher "hooks" must be an array of hook entries*. The installer now
+  writes the right shape, replaces the broken entry an earlier `--enable-update-check` left behind, and
+  `--disable-update-check` removes the hook in either shape. Already enabled? Re-run the installer, which
+  also refreshes `~/.claude/ccsl-install.sh`, then `bash ~/.claude/ccsl-install.sh --enable-update-check`.
 
 ## [1.7.0] — 2026-09-13
 

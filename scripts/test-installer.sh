@@ -107,12 +107,16 @@ install_upd
 install_upd --enable-update-check
 install_upd --enable-update-check   # twice: must not duplicate the hook
 
-n=$(jq '(.hooks.SessionStart // []) | length' "$upd_dir/settings.json" 2>/dev/null)
-if [ "$n" = "1" ] && [ -f "$upd_dir/.ccsl-update-check" ] \
+# The exact shape Claude Code accepts: a group holding a "hooks" list. A bare
+# {type, command} entry is ignored with a settings error.
+hook_ok='.hooks.SessionStart == [{hooks: [{type: "command", command: "bash ~/.claude/ccsl-update-check.sh"}]}]'
+n=$(jq "$hook_ok" "$upd_dir/settings.json" 2>/dev/null)
+if [ "$n" = "true" ] && [ -f "$upd_dir/.ccsl-update-check" ] \
     && [ "$(jq -r '.env.FOO' "$upd_dir/settings.json")" = "bar" ]; then
     echo "ok     update/ligar — one hook, marker created, env preserved"
 else
-    echo "FALHA  update/ligar — hooks=$n, marker=$([ -f "$upd_dir/.ccsl-update-check" ] && echo sim || echo nao)" >&2
+    echo "FALHA  update/ligar — hook shape ok=$n, marker=$([ -f "$upd_dir/.ccsl-update-check" ] && echo sim || echo nao)" >&2
+    jq . "$upd_dir/settings.json" | sed 's/^/       /' >&2
     failures=$((failures + 1))
 fi
 
@@ -124,6 +128,30 @@ if [ ! -f "$upd_dir/.ccsl-update-check" ] \
 else
     echo "FALHA  update/desligar — state left behind" >&2
     jq . "$upd_dir/settings.json" | sed 's/^/       /' >&2
+    failures=$((failures + 1))
+fi
+
+# An entry left by installers up to 1.7.0 ({type, command} with no "hooks"
+# list) is replaced on enable, and another tool's SessionStart hook survives
+# both enable and disable.
+mig_home=$(mktemp -d "$tmpdir/larmig.XXXXXX")
+mig_dir="$mig_home/.claude"
+mkdir -p "$mig_dir"
+other='{"matcher":"startup","hooks":[{"type":"command","command":"echo other"}]}'
+printf '{"hooks":{"SessionStart":[%s,{"type":"command","command":"bash ~/.claude/ccsl-update-check.sh"}]}}\n' \
+    "$other" > "$mig_dir/settings.json"
+install_mig() { env -u CLAUDE_CONFIG_DIR HOME="$mig_home" CCSL_BRANCH="$branch" bash "$installer" "$@" >/dev/null 2>&1; }
+install_mig --enable-update-check
+ok_enable=$(jq --argjson other "$other" \
+    '.hooks.SessionStart == [$other, {hooks: [{type: "command", command: "bash ~/.claude/ccsl-update-check.sh"}]}]' \
+    "$mig_dir/settings.json" 2>/dev/null)
+install_mig --disable-update-check
+ok_disable=$(jq --argjson other "$other" '.hooks.SessionStart == [$other]' "$mig_dir/settings.json" 2>/dev/null)
+if [ "$ok_enable" = "true" ] && [ "$ok_disable" = "true" ]; then
+    echo "ok     update/migrar — legacy entry replaced, other hooks kept"
+else
+    echo "FALHA  update/migrar — enable=$ok_enable disable=$ok_disable" >&2
+    jq . "$mig_dir/settings.json" | sed 's/^/       /' >&2
     failures=$((failures + 1))
 fi
 
