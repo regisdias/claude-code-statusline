@@ -1,6 +1,6 @@
 ---
 type: home
-updated: 2026-09-13
+updated: 2026-12-11
 ---
 
 # claude-code-statusline
@@ -41,8 +41,10 @@ decisions lives, and what is still open.
 None.
 
 Resolved ones live in `pending/archive/` — the most recent is
-[[pending/archive/2026-09-13-branch-glyph-on-macos|swapping `⎇` for `git`]] (CCS-4), which closed
-alongside [[pending/archive/2026-09-12-confirm-on-macos|validating on macOS]] (CCS-1).
+[[pending/archive/2026-12-11-common-vault-taxonomy|aligning the vault with the common taxonomy]]
+(CCS-5); before it, [[pending/archive/2026-09-13-branch-glyph-on-macos|swapping `⎇` for `git`]]
+(CCS-4), which closed alongside [[pending/archive/2026-09-12-confirm-on-macos|validating on macOS]]
+(CCS-1).
 
 ## What is generated, not written by hand
 
@@ -55,17 +57,22 @@ Changed the bar's format? Regenerate and commit it in the same change — CI fai
 
 ## Vault structure
 
-Folder names stay in Portuguese: they are the contract with the maintainer's cross-project vault
-tooling, which greps for exactly these strings. Everything a person reads is in English.
+Every note falls into one of the eight categories of the maintainer's common vault taxonomy, by what it
+is, and declares a `type:` in its frontmatter. Folder names and file names are in English, like
+everything a person reads here ([[decisions/english-and-the-community-files]]); the cross-project
+tooling reads `type:` and these folder names (applied in
+[[pending/archive/2026-12-11-common-vault-taxonomy|CCS-5]]).
 
-| Folder | What goes in |
-|---|---|
-| `pending/` | One note per open item; `arquivo/` holds the resolved ones |
-| `decisions/` | The standing decision and the reason for it |
-| `architecture/` | How the script works and where the data comes from |
-| `guides/` | How-to: testing, publishing, debugging |
-| `bugs-fixes/` | Problem found, cause and fix |
-| `plans/` | Execution plans; `arquivo/` for finished ones |
-| `roadmap/` | What is intended to be added |
-| `meetings/` | Minutes, if any |
-| `_assets/` | Images used by the notes |
+| Folder | What goes in | Category | `type` |
+|---|---|---|---|
+| `Home.md` | This note | Overview | `home` |
+| `pending/` | One note per open item | Open items | `pending` |
+| `pending/archive/` | Resolved items | Done and archived | `pending` (`status: resolved`) |
+| `decisions/` | The standing decision and the reason for it | Decisions | `decision` |
+| `architecture/` | How the script works and where the data comes from | Technical | `architecture` |
+| `guides/` | How-to: testing, publishing, debugging | Guides | `guide` |
+| `bugs-fixes/` | Problem found, cause and fix | Done and archived | `bug-fix` |
+| `plans/` | Execution plans; `archive/` for finished ones | Plans and meetings | `plan` |
+| `roadmap/` | What is intended to be added | Plans and meetings | `roadmap` |
+| `meetings/` | Minutes, if any | Plans and meetings | `meeting` |
+| `_assets/` | Images used by the notes | — | — |
