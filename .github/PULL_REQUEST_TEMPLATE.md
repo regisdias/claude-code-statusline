@@ -25,7 +25,7 @@ after:
 - [ ] No new runtime dependency, and nothing that spawns a process per render
 - [ ] A missing payload field still drops only its own segment — no stack trace in the terminal
 - [ ] README images regenerated (`python3 scripts/generate-svg.py`) if the output format changed
-- [ ] `CHANGELOG.md` updated under **Unreleased**
+- [ ] Changelog entry added as a fragment in `changelog.d/` (`python3 scripts/changelog.py new`) — not under **Unreleased**
 
 ## Tested on
 

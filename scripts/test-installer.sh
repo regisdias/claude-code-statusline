@@ -47,13 +47,13 @@ caso() {
     dir=${out##*__DIR__}
     out=${out%%$'\n'__DIR__*}
 
-    if printf '%s' "$out" | grep -q 'already pointed at the statusline'; then
+    if grep -q 'already pointed at the statusline' <<< "$out"; then
         got=reconhece
-    elif printf '%s' "$out" | grep -q 'a statusLine is already configured'; then
+    elif grep -q 'a statusLine is already configured' <<< "$out"; then
         got=avisa
-    elif printf '%s' "$out" | grep -qE 'settings.json (created|updated)'; then
+    elif grep -qE 'settings.json (created|updated)' <<< "$out"; then
         got=configura
-    elif printf '%s' "$out" | grep -q 'is not valid JSON'; then
+    elif grep -q 'is not valid JSON' <<< "$out"; then
         got=json-invalido
     else
         got="?"
@@ -68,7 +68,7 @@ caso() {
 
     # Recognising our own script must not cut the run short: the version check
     # and the preview live after it, and the early exit was the real damage.
-    if [ "$expected" = "reconhece" ] && ! printf '%s' "$out" | grep -q 'Preview:'; then
+    if [ "$expected" = "reconhece" ] && ! grep -q 'Preview:' <<< "$out"; then
         echo "FALHA  $name — exited before the preview" >&2
         failures=$((failures + 1))
         return

@@ -6,7 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-Nothing yet.
+Entries for the next version wait in [`changelog.d/`](changelog.d/), one file per change, until
+the version is cut — see [CONTRIBUTING](CONTRIBUTING.md#changelog-entries).
 
 ## [1.7.0] — 2026-09-13
 

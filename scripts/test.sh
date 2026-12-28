@@ -148,7 +148,7 @@ branch_case "worktree"  "$tmpdir/arvore"     "wt-branch"
 mkdir -p "$tmpdir/no-repo"
 no_repo="$tmpdir/payload-no-repo.json"
 jq --arg d "$tmpdir/no-repo" '. + {workspace: {current_dir: $d}}' "$payloads/green.json" > "$no_repo"
-if bash "$shell" < "$no_repo" | sed 's/\x1b\[[0-9]*m//g' | grep -q '^Opus 5'; then
+if grep -q '^Opus 5' <<< "$(bash "$shell" < "$no_repo" | sed 's/\x1b\[[0-9]*m//g')"; then
     echo "ok     branch/fora-de-repo — segment absent, rest of the bar intact"
     compare "branch/fora-de-repo" "$no_repo"
 else
@@ -190,7 +190,7 @@ update_case() {
 printf '0 9.9.9\n' > "$cache"
 sem_marcador="$tmpdir/payload-upd-off.json"
 cp "$payloads/green.json" "$sem_marcador"
-if bash "$shell" < "$sem_marcador" | grep -q '↑'; then
+if grep -q '↑' <<< "$(bash "$shell" < "$sem_marcador")"; then
     echo "FAIL  update/desligado — segment appeared without the marker" >&2
     failures=$((failures + 1))
 else
@@ -340,7 +340,7 @@ width_case() {
         failures=$((failures + 1))
         return
     fi
-    if ! printf '%s' "$out_sh" | grep -q 'session \$'; then
+    if ! grep -q 'session \$' <<< "$out_sh"; then
         echo "FAIL  width/$name — the session segment vanished in the wrap" >&2
         failures=$((failures + 1))
         return
@@ -466,7 +466,7 @@ pace_case() {
         '.rate_limits.five_hour.used_percentage = $p | .rate_limits.five_hour.resets_at = $r' \
         "$payloads/green.json" > "$payload"
 
-    if bash "$shell" < "$payload" 2>/dev/null | sed 's/\x1b\[[0-9]*m//g' | grep -q ' · full '; then
+    if grep -q ' · full ' <<< "$(bash "$shell" < "$payload" 2>/dev/null | sed 's/\x1b\[[0-9]*m//g')"; then
         got=full
     else
         got="-"

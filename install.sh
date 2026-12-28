@@ -245,7 +245,10 @@ tmpfile=$(mktemp)
 trap 'rm -f "$tmpfile"' EXIT
 curl -fsSL "$URL" -o "$tmpfile" || fail "could not download $URL"
 [ -s "$tmpfile" ] || fail "the download came back empty."
-head -n1 "$tmpfile" | grep -q '^#!' || fail "the download does not look like a script."
+# Not `head | grep -q`: under pipefail, grep quitting early can fail the pipe.
+first_line=""
+IFS= read -r first_line < "$tmpfile" || true
+case $first_line in '#!'*) ;; *) fail "the download does not look like a script." ;; esac
 
 mv "$tmpfile" "$SCRIPT"
 chmod +x "$SCRIPT"

@@ -1,7 +1,7 @@
 ---
 type: guide
 date: 2026-09-12
-updated: 2026-09-13
+updated: 2026-12-28
 ---
 
 # Testing without opening Claude Code
@@ -17,6 +17,22 @@ cases that matter are already in `scripts/payloads/`:
 | `no-limits.json` | a plan with no quota, only the `ctx` bar |
 | `empty.json` | `{}` → `Claude  waiting...` |
 | `invalid.json` | text that is not JSON → `Claude  waiting...` |
+
+## Everything at once: `scripts/validate.sh`
+
+```bash
+bash scripts/validate.sh
+```
+
+Lint, versions, changelog, both test suites and the README images — what CI runs, minus the installer
+suite (network) and Windows PowerShell 5.1. A missing tool shows as `skip`, never as `ok`. The pre-push
+hook runs it once enabled with `git config core.hooksPath .githooks`. Why:
+[[../decisions/one-validation-command]].
+
+## What the bar shows: `scripts/test-render.sh`
+
+Asserts the expected text for each case — colour thresholds, bar fill, percentages, tokens, cost, the
+reset clock and missing fields. A format change updates the expected strings in the same commit.
 
 ## The shortcut: `scripts/test.sh`
 

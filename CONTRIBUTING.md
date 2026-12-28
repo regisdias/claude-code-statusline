@@ -11,11 +11,14 @@ the same commit, never in one alone.
 Run the check before opening a PR:
 
 ```bash
-bash scripts/test.sh
+bash scripts/validate.sh
 ```
 
-It feeds every payload in `scripts/payloads/` to both implementations, diffs the bytes, and verifies the
-`.ps1` still carries its UTF-8 BOM.
+It runs everything CI runs that works offline: shellcheck, the version check, the changelog check,
+`scripts/test.sh` (every payload through both implementations, byte for byte, plus the `.ps1` UTF-8 BOM)
+and `scripts/test-render.sh` (what the bar shows — colours, fill, numbers, reset clock — against the
+expected text), and the README images. A tool you do not have is reported as `skip`, not `ok`. Changing
+the format? Update the expected strings in `scripts/test-render.sh` in the same commit.
 
 The installer has its own suite, kept apart because it needs the network:
 
@@ -63,9 +66,24 @@ rebasing a promotion would rewrite SHAs and make them diverge permanently.
 the minor, and anything that changes the rendered line in a way people would notice gets called out in
 the `CHANGELOG` under the version it ships in.
 
-Each PR adds its entry under **Unreleased**. The version is stamped on `develop` right before promoting
-— `Unreleased` becomes `[1.2.0] — date`, and `CCSL_VERSION` is bumped in **both** implementations in the
-same commit — and the tag is cut from `main` once the promotion lands, so a tag never points at a commit
+### Changelog entries
+
+Each PR adds its entry as a **fragment** — a file of its own in [`changelog.d/`](changelog.d/) — never
+directly under **Unreleased** in `CHANGELOG.md`: two branches editing the same lines conflicted on every
+merge. `python3 scripts/changelog.py new` creates the current branch's file, named after the branch;
+[`changelog.d/README.md`](changelog.d/README.md) shows the format. CI and the pre-push hook reject an
+entry written directly under **Unreleased** (`python3 scripts/changelog.py check`).
+
+### Cutting a version
+
+The version is stamped on `develop` right before promoting, with one command:
+
+```bash
+python3 scripts/changelog.py release 1.8.0     # then: git commit -am "chore(release): stamp v1.8.0"
+```
+
+It moves every fragment into a new `[1.8.0] — date` section, grouped by type, deletes the fragments and
+bumps `CCSL_VERSION` in **both** implementations — all in the same commit — and the tag is cut from `main` once the promotion lands, so a tag never points at a commit
 that is not in production. A promotion that carries no user-facing change ships without a tag.
 
 CI fails if the two `CCSL_VERSION` values disagree with each other or with the newest version in the
@@ -78,7 +96,8 @@ installed.
 git clone https://github.com/regisdias/claude-code-statusline.git
 cd claude-code-statusline
 bash statusline-command.sh < scripts/payloads/green.json   # see it render
-bash scripts/test.sh                                     # see it pass
+bash scripts/validate.sh                                 # see it pass
+git config core.hooksPath .githooks                      # run it before every push
 ```
 
 You need `jq` and `awk`. For the PowerShell half, install `pwsh`
@@ -125,7 +144,7 @@ Commit the regenerated SVGs along with the change.
   visitor ones.
 - Say *why* in the body, not just *what* — the diff already shows what changed. On a public repository
   the log is where someone goes to find out why a line looks the way it does.
-- Update `CHANGELOG.md` under **Unreleased** in the same PR.
+- Add the changelog entry as a fragment in `changelog.d/` in the same PR — not under **Unreleased**.
 
 ## Reporting bugs
 

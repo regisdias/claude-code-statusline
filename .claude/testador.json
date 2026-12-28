@@ -1,0 +1,3 @@
+{
+  "validar": "bash scripts/validate.sh"
+}
