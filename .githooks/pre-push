@@ -1,19 +1,30 @@
 #!/bin/sh
 # Versioned pre-push hook. Enable once per clone:  git config core.hooksPath .githooks
 #
-# Refuses a push whose CHANGELOG.md carries entries written directly under
-# [Unreleased], or whose changelog.d/ fragments are malformed (#52). The same
-# check runs in CI, which is what actually guards pull requests from forks.
+# Runs the whole local check (scripts/validate.sh): lint, versions, changelog
+# fragments (#52), both test suites and the README images. CI runs the same and
+# more, and is what actually guards pull requests from forks.
+# A push that only touches documentation (*.md, the vault) skips it.
 root=$(git rev-parse --show-toplevel) || exit 1
-py=$(command -v python3 || command -v python) || {
-    echo "pre-push: python3 not found, changelog check skipped (CI still runs it)" >&2
-    exit 0
-}
-"$py" "$root/scripts/changelog.py" check || {
-    echo "pre-push: push refused — fix the changelog above (python3 scripts/changelog.py new)" >&2
-    exit 1
-}
-"$py" "$root/scripts/test-changelog.py" -q 2>&1 | tail -n 1 | grep -q '^OK' || {
-    echo "pre-push: scripts/test-changelog.py failed — run it to see why" >&2
+zero=0000000000000000000000000000000000000000
+docs_only=1
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+    [ "$local_sha" = "$zero" ] && continue          # deleting a branch
+    if [ "$remote_sha" = "$zero" ]; then
+        base=$(git merge-base "$local_sha" origin/develop 2>/dev/null) || { docs_only=0; continue; }
+    else
+        base=$remote_sha
+    fi
+    # The changelog is markdown but has a check of its own, so it is not "docs"
+    changed=$(git diff --name-only "$base" "$local_sha" 2>/dev/null) || { docs_only=0; continue; }
+    if printf '%s\n' "$changed" | grep -vE '(\.md$|^claude-code-statusline-vault/)' | grep -q . ||
+       printf '%s\n' "$changed" | grep -qE '^(CHANGELOG\.md|changelog\.d/)'; then
+        docs_only=0
+    fi
+done
+[ "$docs_only" = 1 ] && exit 0
+
+bash "$root/scripts/validate.sh" || {
+    echo "pre-push: push refused — fix what scripts/validate.sh reported above" >&2
     exit 1
 }

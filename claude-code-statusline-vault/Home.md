@@ -30,20 +30,23 @@ decisions lives, and what is still open.
 | Why the bar warns about pace, and when it stays quiet | [[decisions/pace-projection]] |
 | Why the branch says `git` rather than a glyph | [[decisions/branch-label-as-text]] |
 | Why changelog entries are fragments in `changelog.d/` | [[decisions/changelog-fragments]] |
+| Why there is one validation command, and what it checks | [[decisions/one-validation-command]] |
 | Testing without opening Claude Code | [[guides/testing-locally]] |
 | Regenerating the README images | [[guides/regenerating-readme-images]] |
 | Validating on a Mac | [[guides/validating-on-macos]] |
 | PowerShell traps that already cost us | [[bugs-fixes/2026-09-12-powershell-bom-and-variable-collision]] |
 | Why a full bar came out crooked on macOS | [[bugs-fixes/2026-09-12-bsd-seq-widened-the-full-bar-on-macos]] |
 | Why the cost read `$12,00` on a Mac set to Portuguese | [[bugs-fixes/2026-09-13-comma-locale-broke-the-numbers]] |
+| Why `grep -q` in a pipe could fail a test at random | [[bugs-fixes/2026-12-28-grep-q-race-under-pipefail]] |
 
 ## Open items
 
 None.
 
 Resolved ones live in `pending/archive/` — the most recent is
+[[pending/archive/2026-12-28-validation-command|one validation command]] (CCS-7), merged together with
 [[pending/archive/2026-12-28-changelog-fragments|changelog entries as fragments]] (CCS-6); before
-it, [[pending/archive/2026-12-11-common-vault-taxonomy|aligning the vault with the common taxonomy]]
+them, [[pending/archive/2026-12-11-common-vault-taxonomy|aligning the vault with the common taxonomy]]
 (CCS-5), and [[pending/archive/2026-09-13-branch-glyph-on-macos|swapping `⎇` for `git`]]
 (CCS-4), which closed alongside [[pending/archive/2026-09-12-confirm-on-macos|validating on macOS]]
 (CCS-1).

@@ -16,6 +16,12 @@ Runs every payload in `scripts/payloads/` through both implementations, diffs th
 `.ps1` BOM. Without `pwsh` installed it tests the shell side only and says so. It is the same command CI
 runs.
 
+**The validation command is `bash scripts/validate.sh`** — lint, versions, changelog, `test.sh`,
+`test-render.sh` and the README images, with a missing tool reported as skipped, never as passed. The
+pre-push hook runs it, and so does the maintainer's test runner (`.claude/testador.json`). A format
+change updates the expected text in `scripts/test-render.sh` in the same commit. Never pipe into
+`grep -q` under `pipefail`: use a here-string (`bugs-fixes/2026-12-28-grep-q-race-under-pipefail.md`).
+
 ## Map of the repository
 
 | Path | What it is |
@@ -23,11 +29,14 @@ runs.
 | `statusline-command.sh` / `.ps1` | The two implementations — the product |
 | `install.sh` | The one-line installer the README points at (Linux, WSL, macOS, Git Bash) |
 | `scripts/payloads/` | Test payloads: green, yellow, red, no limits, empty, invalid |
+| `scripts/validate.sh` | **The** validation command: everything below that runs offline, in one go |
 | `scripts/test.sh` | Cross-implementation comparison + the BOM guard |
+| `scripts/test-render.sh` | What the bar shows, against the expected text (thresholds, fill, numbers, clock) |
+| `scripts/check-versions.sh` | `CCSL_VERSION` in both scripts vs the latest CHANGELOG version (CI uses it too) |
 | `scripts/test-installer.sh` | Installer suite; needs the network, skips itself without it |
 | `scripts/changelog.py` / `test-changelog.py` | Changelog fragments: `new`, `check`, `release <x.y.z>` — and its tests |
 | `changelog.d/` | One changelog entry per change, waiting for the release cut |
-| `.githooks/pre-push` | Versioned hook: `changelog.py check` and its tests |
+| `.githooks/pre-push` | Versioned hook: runs `scripts/validate.sh`; documentation-only pushes skip it |
 | `scripts/generate-svg.py` | Generates the README images from the real output |
 | `scripts/generate-social-preview.py` | Generates the 1280x640 share card (uploaded to GitHub by hand) |
 | `assets/` | **Generated.** Do not edit by hand — see below |

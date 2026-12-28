@@ -11,11 +11,14 @@ the same commit, never in one alone.
 Run the check before opening a PR:
 
 ```bash
-bash scripts/test.sh
+bash scripts/validate.sh
 ```
 
-It feeds every payload in `scripts/payloads/` to both implementations, diffs the bytes, and verifies the
-`.ps1` still carries its UTF-8 BOM.
+It runs everything CI runs that works offline: shellcheck, the version check, the changelog check,
+`scripts/test.sh` (every payload through both implementations, byte for byte, plus the `.ps1` UTF-8 BOM)
+and `scripts/test-render.sh` (what the bar shows — colours, fill, numbers, reset clock — against the
+expected text), and the README images. A tool you do not have is reported as `skip`, not `ok`. Changing
+the format? Update the expected strings in `scripts/test-render.sh` in the same commit.
 
 The installer has its own suite, kept apart because it needs the network:
 
@@ -93,8 +96,8 @@ installed.
 git clone https://github.com/regisdias/claude-code-statusline.git
 cd claude-code-statusline
 bash statusline-command.sh < scripts/payloads/green.json   # see it render
-bash scripts/test.sh                                     # see it pass
-git config core.hooksPath .githooks                      # the pre-push changelog check
+bash scripts/validate.sh                                 # see it pass
+git config core.hooksPath .githooks                      # run it before every push
 ```
 
 You need `jq` and `awk`. For the PowerShell half, install `pwsh`
