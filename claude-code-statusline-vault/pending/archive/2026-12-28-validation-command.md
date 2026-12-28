@@ -28,3 +28,5 @@ Resolved on 2026-12-28 on `ci/53-validate`
 
 Reasoning in [[../../decisions/one-validation-command]]. Nothing goes to `stg` or `main` until the
 maintainer asks.
+
+Landed in `develop` on 2026-12-28 (merge `3bf6f5c`) through the test runner, validated with `bash scripts/validate.sh`. Not yet in a release: next stop is `stg` when the maintainer asks.

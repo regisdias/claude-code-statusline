@@ -20,3 +20,5 @@ under `[Unreleased]` to migrate. Reasoning in [[../../decisions/changelog-fragme
 
 Nothing goes to `stg` or `main` until the maintainer asks; the next release is the first cut with
 `python3 scripts/changelog.py release`.
+
+Landed in `develop` on 2026-12-28 (merge `3bf6f5c`, together with #53), joined without a test run: a rule-only change, by the maintainer's call. Not yet in a release: next stop is `stg` when the maintainer asks.
