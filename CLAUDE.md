@@ -25,6 +25,9 @@ runs.
 | `scripts/payloads/` | Test payloads: green, yellow, red, no limits, empty, invalid |
 | `scripts/test.sh` | Cross-implementation comparison + the BOM guard |
 | `scripts/test-installer.sh` | Installer suite; needs the network, skips itself without it |
+| `scripts/changelog.py` / `test-changelog.py` | Changelog fragments: `new`, `check`, `release <x.y.z>` — and its tests |
+| `changelog.d/` | One changelog entry per change, waiting for the release cut |
+| `.githooks/pre-push` | Versioned hook: `changelog.py check` and its tests |
 | `scripts/generate-svg.py` | Generates the README images from the real output |
 | `scripts/generate-social-preview.py` | Generates the 1280x640 share card (uploaded to GitHub by hand) |
 | `assets/` | **Generated.** Do not edit by hand — see below |
@@ -97,7 +100,13 @@ sharp-cli). GitHub has no API for it: upload it by hand under Settings → Gener
   update hook does both; it is opt-in and runs once per session, and the bar only ever **reads** the
   cache. Do not move that boundary.
 - **`CCSL_VERSION` exists in both implementations** and is bumped in the same commit that stamps the
-  version in `CHANGELOG.md`. CI fails if the three disagree.
+  version in `CHANGELOG.md`. CI fails if the three disagree. `scripts/changelog.py release` does all
+  three at once.
+- **Changelog entries are fragments, never lines under `## [Unreleased]`.** Each branch writes its own
+  file in `changelog.d/` (`python3 scripts/changelog.py new [--type Fixed]`); the cut gathers them
+  (`python3 scripts/changelog.py release <x.y.z>`, then `chore(release): stamp vX.Y.Z`) and deletes
+  them. `check` runs in CI and in the versioned pre-push hook (`git config core.hooksPath .githooks`,
+  once per clone) and refuses a direct entry. The reasoning is in `decisions/changelog-fragments.md`.
 - **`seq` does not belong on the render path:** the BSD one infers direction, and `seq 1 0` prints
   `1 0`, which already widened a full bar on macOS. Padding with `printf` and substituting has no edge
   case.
@@ -157,4 +166,4 @@ feat/12-short-description  →  develop  →  stg  →  main
   The exceptions are structural, not editorial: vault folder names and the frontmatter values the
   maintainer's tooling greps for. History before v1.1.0 stays as it is.
 - Code is committed and pushed only when the maintainer asks; a vault change follows the rule above.
-- `CHANGELOG.md` is updated under **Unreleased** in the same pull request as the change.
+- The changelog entry goes in a fragment in `changelog.d/`, in the same pull request as the change.

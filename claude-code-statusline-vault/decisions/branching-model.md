@@ -46,8 +46,8 @@ What the separation buys, in practice:
 - **Zero required approvals**, because GitHub does not let anyone approve their own pull request and
   this is a one-person project. That is the honest weak point of the arrangement: the pull request
   documents and CI blocks, but review by another person only happens when another person shows up.
-- Tags are cut from `main` only, and the `CHANGELOG` is updated under `Unreleased` in the same pull
-  request as the change.
+- Tags are cut from `main` only, and the change's `CHANGELOG` entry lands in the same pull request as
+  the change — as a fragment in `changelog.d/` since [[changelog-fragments]].
 
 ## Linear history stays **off** on main and stg
 

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Versioned pre-push hook. Enable once per clone:  git config core.hooksPath .githooks
+#
+# Refuses a push whose CHANGELOG.md carries entries written directly under
+# [Unreleased], or whose changelog.d/ fragments are malformed (#52). The same
+# check runs in CI, which is what actually guards pull requests from forks.
+root=$(git rev-parse --show-toplevel) || exit 1
+py=$(command -v python3 || command -v python) || {
+    echo "pre-push: python3 not found, changelog check skipped (CI still runs it)" >&2
+    exit 0
+}
+"$py" "$root/scripts/changelog.py" check || {
+    echo "pre-push: push refused — fix the changelog above (python3 scripts/changelog.py new)" >&2
+    exit 1
+}
+"$py" "$root/scripts/test-changelog.py" -q 2>&1 | tail -n 1 | grep -q '^OK' || {
+    echo "pre-push: scripts/test-changelog.py failed — run it to see why" >&2
+    exit 1
+}

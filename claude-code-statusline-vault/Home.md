@@ -1,6 +1,6 @@
 ---
 type: home
-updated: 2026-12-11
+updated: 2026-12-28
 ---
 
 # claude-code-statusline
@@ -29,6 +29,7 @@ decisions lives, and what is still open.
 | Why the bar wraps itself | [[decisions/wrap-to-terminal-width]] |
 | Why the bar warns about pace, and when it stays quiet | [[decisions/pace-projection]] |
 | Why the branch says `git` rather than a glyph | [[decisions/branch-label-as-text]] |
+| Why changelog entries are fragments in `changelog.d/` | [[decisions/changelog-fragments]] |
 | Testing without opening Claude Code | [[guides/testing-locally]] |
 | Regenerating the README images | [[guides/regenerating-readme-images]] |
 | Validating on a Mac | [[guides/validating-on-macos]] |
@@ -41,8 +42,9 @@ decisions lives, and what is still open.
 None.
 
 Resolved ones live in `pending/archive/` — the most recent is
-[[pending/archive/2026-12-11-common-vault-taxonomy|aligning the vault with the common taxonomy]]
-(CCS-5); before it, [[pending/archive/2026-09-13-branch-glyph-on-macos|swapping `⎇` for `git`]]
+[[pending/archive/2026-12-28-changelog-fragments|changelog entries as fragments]] (CCS-6); before
+it, [[pending/archive/2026-12-11-common-vault-taxonomy|aligning the vault with the common taxonomy]]
+(CCS-5), and [[pending/archive/2026-09-13-branch-glyph-on-macos|swapping `⎇` for `git`]]
 (CCS-4), which closed alongside [[pending/archive/2026-09-12-confirm-on-macos|validating on macOS]]
 (CCS-1).
 

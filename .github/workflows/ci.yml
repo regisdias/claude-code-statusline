@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Lint every shell script
-        run: shellcheck --severity=warning statusline-command.sh install.sh scripts/test.sh scripts/test-installer.sh hooks/ccsl-update-check.sh
+        run: shellcheck --severity=warning statusline-command.sh install.sh scripts/test.sh scripts/test-installer.sh hooks/ccsl-update-check.sh .githooks/pre-push
 
   powershell:
     name: PSScriptAnalyzer
@@ -63,6 +63,18 @@ jobs:
           [ "$sh" = "$ps" ] || { echo "as duas implementações discordam"; exit 1; }
           [ "$sh" = "$log" ] || { echo "os scripts não batem com a última versão do CHANGELOG"; exit 1; }
           echo ok
+
+  changelog:
+    name: Changelog fragments
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # Entries live in changelog.d/ until the release cut (#52). An entry written
+      # straight under [Unreleased] is what made every branch conflict on merge.
+      - name: No direct entries under Unreleased, every fragment well-formed
+        run: python3 scripts/changelog.py check
+      - name: changelog.py tests
+        run: python3 scripts/test-changelog.py
 
   bom:
     name: UTF-8 BOM

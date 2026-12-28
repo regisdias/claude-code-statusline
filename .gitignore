@@ -6,3 +6,6 @@ claude-code-statusline-vault/.obsidian/
 
 # Installer backups of settings.json
 *.bak
+
+# Python bytecode from scripts/test-changelog.py
+__pycache__/

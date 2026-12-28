@@ -33,6 +33,7 @@ The project is also a one-person one: there is no problem of workflows queueing 
 | `shellcheck` | Lints every shell script, `warning` severity |
 | `powershell` | PSScriptAnalyzer on the `.ps1` files, errors and warnings |
 | `versao` | `CCSL_VERSION` agrees across both implementations and the changelog |
+| `changelog` | No entry written directly under `[Unreleased]`, every fragment well-formed — [[changelog-fragments]] |
 | `bom` | The `.ps1` files kept their UTF-8 BOM — the trap in [[../bugs-fixes/2026-09-12-powershell-bom-and-variable-collision]] |
 | `paridade` | `scripts/test.sh` on Ubuntu **and macOS** — the only place the `date -r` path really runs |
 | `windows` | Renders every payload on real Windows PowerShell 5.1 |
