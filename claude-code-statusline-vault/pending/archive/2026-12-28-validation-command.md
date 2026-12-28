@@ -22,7 +22,9 @@ Resolved on 2026-12-28 on `ci/53-validate`
 - `scripts/test-render.sh` — what the bar shows, against the expected text;
 - `scripts/check-versions.sh` — the version check, now shared by CI and the command;
 - `.githooks/pre-push` runs `validate.sh`, skipping pushes that only touch documentation;
-- a latent flaky-test cause fixed on the way: [[../../bugs-fixes/2026-12-28-grep-q-race-under-pipefail]].
+- a latent flaky-test cause fixed on the way: [[../../bugs-fixes/2026-12-28-grep-q-race-under-pipefail]];
+- the first CI run of the new suite caught a real divergence, also fixed: at 85% the PowerShell side
+  drew one block less ([[../../bugs-fixes/2026-12-28-half-block-rounded-to-even-on-powershell]]).
 
 Reasoning in [[../../decisions/one-validation-command]]. Nothing goes to `stg` or `main` until the
 maintainer asks.

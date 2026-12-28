@@ -47,7 +47,7 @@ render() {
 }
 
 check() {
-    local name=$1 payload=$2 expected=$3 impl got
+    local name=$1 payload=$2 expected=$3 impl got ok=1
     for impl in sh ps1; do
         [ "$impl" = ps1 ] && [ "$has_pwsh" = 0 ] && continue
         checks=$((checks + 1))
@@ -57,9 +57,10 @@ check() {
             echo "  expected: $expected" >&2
             echo "  got:      $got" >&2
             failures=$((failures + 1))
+            ok=0
         fi
     done
-    echo "ok     $name"
+    [ "$ok" = 1 ] && echo "ok     $name"
 }
 
 # A case built from a jq filter applied to a base payload
@@ -105,7 +106,8 @@ case_jq "colour/5h-red-week-yellow" yellow \
 # ---------------------------------------------------------------------------
 # 3. How full the bar is: ten blocks, rounded, never more than ten
 # ---------------------------------------------------------------------------
-for c in "4 .........." "6 #........." "14 #........." "16 ##........" "94 #########." "96 ##########"; do
+# 5, 15, 25... land exactly on half a block: both round half up, never half to even
+for c in "4 .........." "5 #........." "6 #........." "14 #........." "15 ##........" "25 ###......." "45 #####....." "16 ##........" "94 #########." "96 ##########"; do
     set -- $c
     case_jq "fill/$1" yellow "$ctx_only | .context_window.used_percentage = $1" \
         "Sonnet 5  |  ctx <$( [ "$1" -ge 85 ] && echo r || { [ "$1" -ge 60 ] && echo y || echo g; })>[$2]<0> 124k/200k $1%"

@@ -38,6 +38,7 @@ decisions lives, and what is still open.
 | Why a full bar came out crooked on macOS | [[bugs-fixes/2026-09-12-bsd-seq-widened-the-full-bar-on-macos]] |
 | Why the cost read `$12,00` on a Mac set to Portuguese | [[bugs-fixes/2026-09-13-comma-locale-broke-the-numbers]] |
 | Why `grep -q` in a pipe could fail a test at random | [[bugs-fixes/2026-12-28-grep-q-race-under-pipefail]] |
+| Why 85% drew one block less on Windows | [[bugs-fixes/2026-12-28-half-block-rounded-to-even-on-powershell]] |
 
 ## Open items
 

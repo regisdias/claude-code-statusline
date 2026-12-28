@@ -57,7 +57,9 @@ function Get-Color([double]$pct) {
 }
 
 function Get-Bar([double]$pct, [int]$width = 10) {
-    $filled = [int][Math]::Round(($pct / 100) * $width)
+    # Half up, like the shell's awk int(x + 0.5): [Math]::Round rounds half to even,
+    # so 85% drew 8 blocks here and 9 there (#53)
+    $filled = [int][Math]::Floor(($pct / 100) * $width + 0.5)
     if ($filled -gt $width) { $filled = $width }
     if ($filled -lt 0) { $filled = 0 }
     return ([string][char]0x2588 * $filled) + ([string][char]0x2591 * ($width - $filled))
