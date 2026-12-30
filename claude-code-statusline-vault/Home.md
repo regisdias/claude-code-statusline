@@ -31,6 +31,7 @@ decisions lives, and what is still open.
 | Why the branch says `git` rather than a glyph | [[decisions/branch-label-as-text]] |
 | Why changelog entries are fragments in `changelog.d/` | [[decisions/changelog-fragments]] |
 | Why there is one validation command, and what it checks | [[decisions/one-validation-command]] |
+| Why a changed subject rewrites or deletes its old note | [[decisions/stale-documentation-is-worse-than-none]] |
 | Testing without opening Claude Code | [[guides/testing-locally]] |
 | Regenerating the README images | [[guides/regenerating-readme-images]] |
 | Validating on a Mac | [[guides/validating-on-macos]] |

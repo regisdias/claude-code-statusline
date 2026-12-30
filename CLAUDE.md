@@ -143,6 +143,12 @@ versioned alongside the code. **Single entry point: `claude-code-statusline-vaul
   the maintainer's cross-project vault tooling, which greps for exactly these strings. Everything a
   person reads — titles, prose, tables — is in English.
 - **A vault change is committed and pushed** (`docs(vault): …`) without waiting to be asked.
+- **Stale documentation is worse than none.** When a subject changes (format, rule, feature, flow), the
+  old note is rewritten or deleted in the same delivery, never kept beside the new one. Every behaviour
+  change updates the knowledge notes on the subject, and whoever delivers searches the vault for it and
+  fixes any note that contradicts the new behaviour. An archived card is history, never the current
+  state. Knowledge notes are in English; here cards are too, because the repository is public
+  (`decisions/stale-documentation-is-worse-than-none.md`).
 - **What does not go in the vault:** session narration, anything `git log` already tells, secrets, and
   nothing personal — the repository is public.
 

@@ -80,6 +80,12 @@ repository do not speak.
 pull requests and the CHANGELOG links, to retranslate commits nobody will read again. The seven release
 notes *were* rewritten, since editing them changes no SHA.
 
+## Knowledge and tasks
+
+The maintainer's cross-project rule puts knowledge notes in English and cards in the team's
+language. In this repository the team's language is English, so both are English — see
+[[stale-documentation-is-worse-than-none]].
+
 ## Consequence
 
 A content change in the README lands in **both** files. Neither is generated from the other: they are
